@@ -439,7 +439,12 @@ module RubyXL
 
     def num_to_date(num)
       case num
-      when String then num = Rational(num)
+      when String then
+        # `Rational` builds every digit the exponent asks for, so a cell of "1e50000000" would take seconds and hundreds
+        # of megabytes. Anything a Float cannot hold is refused, or is zero, as `to_f` has it.
+        float = num.to_f
+        raise FloatDomainError, float.to_s if float.infinite?
+        num = float.zero? ? 0 : Rational(num)
       when NilClass then return nil
       end
 

@@ -206,5 +206,12 @@ describe RubyXL::Workbook do
       expect(subject.num_to_date('25569.00001157407')).to eq(DateTime.new(1970, 1, 1, 0, 0, 1))
     end
 
+    it 'refuses a number too large for a Float, and reads one too small as zero, without building its digits' do
+      expect { subject.num_to_date('1e400') }.to raise_error(FloatDomainError)
+      expect { subject.num_to_date('1e999999999') }.to raise_error(FloatDomainError)
+      expect(subject.num_to_date('1e-999999999')).to eq(subject.num_to_date(0))
+      expect(subject.num_to_date('0e999999999')).to eq(subject.num_to_date(0))
+    end
+
   end
 end

@@ -26,6 +26,20 @@ describe RubyXL::WorkbookRoot do
   end
 
   describe '#stream' do
+    it 'writes the content type of a workbook that is a template, has macros, or both' do
+      { [ false, false ] => RubyXL::Workbook::CONTENT_TYPE,
+        [ true,  false ] => RubyXL::Workbook::CONTENT_TYPE_TEMPLATE,
+        [ false, true  ] => RubyXL::Workbook::CONTENT_TYPE_WITH_MACROS,
+        [ true,  true  ] => RubyXL::Workbook::CONTENT_TYPE_TEMPLATE_WITH_MACROS }.each { |(template, macros), content_type|
+        workbook = RubyXL::Workbook.new
+        workbook.is_template = template
+        workbook.macros = RubyXL::MacrosFile.new(Pathname.new('/xl/vbaProject.bin'), 'VBA') if macros
+
+        content_types = Zip::File.open_buffer(workbook.stream).read('[Content_Types].xml')
+        expect(content_types).to include(content_type)
+      }
+    end
+
     let(:binary_data) { workbook_with_shared_drawing.stream.read }
 
     it 'should keep the shared parts reachable from every sheet' do
